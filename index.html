@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="theme-color" content="#070f0a" />
+  <title>Môj denný rytmus</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-top: #070f0a;
+      --bg-bottom: #102116;
+      --card: #15281d;
+      --card-soft: #0f1f15;
+      --input-bg: #09160e;
+      --text: #f4fbf5;
+      --muted: #c5dac9;
+      --green: #34d97a;
+      --green-bright: #86efac;
+      --border: #3a6047;
+      --border-strong: #4c7a5c;
+      --radius: 18px;
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 16px 14px 118px;
+    }
+
+    body.large-text .app {
+      zoom: 1.15;
+    }
+
+    /* HLAVIČKA */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 2px;
+    }
+    .header h1 {
+      font-size: 21px;
+      margin: 0;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      color: #5cf08e;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .header .date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      background: #1c3526;
+      border: 1.5px solid var(--border-strong);
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .font-btn {
+      border: 1.5px solid var(--border-strong);
+      background: #1c3526;
+      color: var(--green-bright);
+      font-size: 15px;
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .font-btn.active {
+      background: var(--green);
+      color: #041008;
+      border-color: var(--green);
+    }
+
+    /* KARTY */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 13px;
+      box-shadow: var(--shadow);
+      border: 1.5px solid var(--border);
+    }
+    .card-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 17px;
+      margin-bottom: 11px;
+      color: var(--text);
+    }
+    .card-title .sub {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* KALÓRIE */
+    .kcal-row { display: flex; align-items: baseline; gap: 8px; }
+    .kcal-big { font-size: 38px; font-weight: 900; color: #c4b5fd; line-height: 1; }
+    .kcal-target { font-size: 17px; font-weight: 700; color: #d4e6d7; }
+    .progress {
+      height: 12px; background: #24402f; border-radius: 999px; overflow: hidden;
+      margin: 11px 0 13px; border: 1px solid #345a42;
+    }
+    .progress > div {
+      height: 100%; width: 0%; background: linear-gradient(90deg, #5cf08e, #22c55e);
+      border-radius: 999px; transition: width .25s ease;
+    }
+    .macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .macro { border-radius: 14px; padding: 11px 5px; text-align: center; font-weight: 800; }
+    .macro .label { font-size: 12.5px; display: block; margin-bottom: 3px; font-weight: 700; }
+    .macro .val { font-size: 20px; font-weight: 900; display: block; line-height: 1.1; }
+    .macro .target { font-size: 12.5px; font-weight: 700; opacity: .92; display: block; margin-top: 2px; }
+    .macro.b { background: #172a42; color: #bfdbfe; border: 1.5px solid #3b6ca8; }
+    .macro.t { background: #33250f; color: #fed7aa; border: 1.5px solid #a16a1f; }
+    .macro.s { background: #351a2b; color: #fbcfe8; border: 1.5px solid #9d466f; }
+
+    /* TRÉNING */
+    .training-card { border: 2.5px solid var(--green); }
+    .training-status { font-size: 14.5px; color: #d7e9da; margin-bottom: 11px; line-height: 1.45; }
+    .btn {
+      border: none; border-radius: 14px; padding: 12px 16px; min-height: 46px;
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      background: var(--green); color: #041008;
+      transition: transform .05s ease, background .2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.secondary {
+      background: #1e3b2a; color: var(--green-bright); border: 1.5px solid #477f58;
+    }
+    .btn.small { padding: 8px 12px; min-height: 38px; font-size: 13.5px; border-radius: 11px; }
+    .btn.danger { background: #4a1d1d; color: #fecaca; border: 1.5px solid #9b3a3a; }
+    .btn.mic-btn {
+      background: #1f3f2c; color: #86efac; border: 1.5px solid #4c8a60;
+      min-width: 48px; padding: 8px 12px; font-size: 18px;
+    }
+    .btn.mic-btn.listening {
+      background: #b91c1c; color: #fff; border-color: #fca5a5;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,0.6); }
+      70% { box-shadow: 0 0 0 12px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .split-tabs {
+      display: flex; gap: 7px; margin: 11px 0; overflow-x: auto; padding-bottom: 3px;
+    }
+    .split-tab {
+      flex: 1 0 auto; padding: 9px 11px; border-radius: 11px;
+      border: 1.5px solid var(--border-strong); background: #0d1d13;
+      font-size: 13.5px; font-weight: 800; color: #d1e5d5; cursor: pointer; text-align: center;
+    }
+    .split-tab.active { background: var(--green); color: #041008; border-color: var(--green); }
+
+    .exercise-list { margin-top: 11px; display: flex; flex-direction: column; gap: 10px; }
+    .exercise-item {
+      background: #102217; border: 1.5px solid var(--border); border-radius: 14px; padding: 11px;
+    }
+    .exercise-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-weight: 800; font-size: 15.5px; margin-bottom: 7px; color: var(--text);
+    }
+    .exercise-meta { font-size: 13.5px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .set-row {
+      display: flex; align-items: center; gap: 8px; margin-top: 8px;
+      font-size: 14.5px; color: var(--text); flex-wrap: wrap;
+    }
+    .set-row input[type="number"] {
+      width: 74px; padding: 8px; border-radius: 9px;
+      border: 1.5px solid var(--border-strong); font-size: 16px; font-weight: 800;
+      text-align: center; background: var(--input-bg); color: var(--text);
+    }
+    .set-row label {
+      display: flex; align-items: center; gap: 7px; margin-left: auto;
+      font-weight: 800; font-size: 14px; color: var(--green-bright); cursor: pointer;
+    }
+    .set-row input[type="checkbox"] { width: 24px; height: 24px; accent-color: var(--green); }
+
+    /* ČASOVAČ */
+    .timer-box {
+      margin-top: 11px; background: #102417; border: 1.5px solid #447755;
+      border-radius: 14px; padding: 11px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .timer-label { font-size: 12px; color: var(--muted); font-weight: 800; margin-bottom: 2px; }
+    .timer-display {
+      font-size: 29px; font-weight: 900; font-variant-numeric: tabular-nums;
+      color: var(--green-bright); min-width: 84px; line-height: 1;
+    }
+    .stopwatch-display {
+      font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--text);
+    }
+
+    /* JEDLO */
+    .ai-row { display: flex; gap: 7px; align-items: stretch; }
+    .ai-row input {
+      flex: 1; min-width: 0; padding: 13px; border-radius: 13px;
+      border: 1.5px solid var(--border-strong); background: var(--input-bg);
+      font-size: 16px; font-weight: 600; color: var(--text); outline: none;
+    }
+    .ai-row input::placeholder { color: #93ad98; font-weight: 500; }
+    .ai-row input:focus { border-color: var(--green); }
+
+    .food-list { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .food-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #102217; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 9px 11px; font-size: 14px;
+    }
+    .food-item strong { font-size: 14.5px; color: var(--text); }
+    .food-item span { color: var(--muted); font-size: 13px; }
+    .food-item button {
+      background: transparent; border: none; color: #fca5a5;
+      font-weight: 900; font-size: 20px; cursor: pointer; padding: 4px 8px;
+    }
+
+    /* SPÁNOK */
+    .sleep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field label { display: block; font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .field input[type="time"], .field textarea {
+      width: 100%; padding: 11px; border-radius: 12px;
+      border: 1.5px solid var(--border-strong); background: var(--input-bg);
+      font-size: 17px; font-weight: 800; color: var(--text); outline: none;
+    }
+    .field textarea {
+      min-height: 78px; resize: vertical; font-weight: 600; font-size: 15.5px; line-height: 1.4;
+    }
+    .field textarea::placeholder { color: #93ad98; font-weight: 500; }
+    .field input:focus, .field textarea:focus { border-color: var(--green); }
+    .sleep-info { margin-top: 9px; font-size: 14.5px; font-weight: 800; color: var(--green-bright); }
+
+    /* VODA */
+    .water-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 7px; }
+    .glass {
+      aspect-ratio: 1 / 1.25; border-radius: 9px; border: 2px solid #5a8f6b;
+      background: #0c1c12; cursor: pointer; transition: background .15s ease, transform .05s ease;
+    }
+    .glass:active { transform: scale(0.95); }
+    .glass.filled { background: #38bdf8; border-color: #bae6fd; }
+
+    /* NÁLADA */
+    .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .mood-btn {
+      font-size: 27px; padding: 11px 0; border-radius: 13px;
+      border: 2px solid #446e52; background: #0d1e14; cursor: pointer;
+      text-align: center; transition: all .15s ease;
+    }
+    .mood-btn.active {
+      background: #204f33; border-color: var(--green); transform: scale(1.04);
+      box-shadow: 0 0 0 2px rgba(52, 217, 122, 0.35);
+    }
+
+    /* AKTIVITY */
+    .activity-empty {
+      text-align: center; color: #bed5c3; font-size: 14.5px; padding: 12px 0; font-weight: 600;
+    }
+    .activity-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: #102217; border: 1.5px solid var(--border); border-radius: 11px;
+      padding: 9px 11px; margin-top: 7px; font-size: 14.5px; font-weight: 700; color: var(--text);
+    }
+
+    /* SPODNÉ KARTY */
+    .simple-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .simple-row .left { display: flex; flex-direction: column; gap: 2px; }
+    .simple-row .label { font-size: 13.5px; color: var(--muted); font-weight: 700; }
+    .simple-row .value { font-size: 18px; font-weight: 900; color: var(--text); }
+    .simple-row .arrow { font-size: 23px; color: var(--green-bright); font-weight: 900; }
+
+    /* HISTÓRIA */
+    .history-list { margin-top: 8px; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
+    .history-list div {
+      padding: 6px 0; border-bottom: 1px solid rgba(76, 122, 92, 0.35);
+    }
+    .history-list div:last-child { border-bottom: none; }
+
+    /* SPODNÝ RÝCHLY BAR (RUKAVICE) */
+    .quick-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 90;
+      background: rgba(9, 22, 14, 0.96);
+      border-top: 1.5px solid var(--border-strong);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
+      backdrop-filter: blur(8px);
+    }
+    .qbtn {
+      border: 1.5px solid #447755; background: #15281d; color: var(--text);
+      border-radius: 13px; min-height: 54px; padding: 6px 4px;
+      font-size: 12.5px; font-weight: 900; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; line-height: 1.1;
+    }
+    .qbtn span.ico { font-size: 20px; line-height: 1; }
+    .qbtn:active { transform: scale(0.97); }
+    .qbtn.mic { background: #1e4d31; border-color: var(--green); color: var(--green-bright); }
+    .qbtn.mic.listening { background: #b91c1c; color: #fff; border-color: #fca5a5; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; left: 50%; bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--green); color: #031008;
+      padding: 11px 16px; border-radius: 999px; font-size: 14.5px; font-weight: 900;
+      opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 120;
+      max-width: 92%; text-align: center; box-shadow: 0 4px 18px rgba(0,0,0,0.6);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1>Môj denný rytmus</h1>
+      <div class="header-right">
+        <div class="date" id="dateLabel">–</div>
+        <button class="font-btn" id="fontToggle" title="Zväčšiť / zmenšiť písmo">Aa</button>
+      </div>
+    </div>
+
+    <!-- KALÓRIE -->
+    <div class="card">
+      <div class="card-title">
+        <span>Dnešné kalórie</span>
+        <span class="sub" id="kcalLeft">zostáva 2200 kcal</span>
+      </div>
+      <div class="kcal-row">
+        <div class="kcal-big" id="kcalTotal">0</div>
+        <div class="kcal-target">/ 2200 kcal</div>
+      </div>
+      <div class="progress"><div id="kcalBar"></div></div>
+      <div class="macros">
+        <div class="macro b">
+          <span class="label">🥩 Bielkoviny</span>
+          <span class="val" id="macroB">0g</span>
+          <span class="target">/ 150g</span>
+        </div>
+        <div class="macro t">
+          <span class="label">🥑 Tuky</span>
+          <span class="val" id="macroT">0g</span>
+          <span class="target">/ 70g</span>
+        </div>
+        <div class="macro s">
+          <span class="label">🍞 Sacharidy</span>
+          <span class="val" id="macroS">0g</span>
+          <span class="target">/ 220g</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRÉNING -->
+    <div class="card training-card">
+      <div class="card-title">
+        <span>🏋️ Dnešný tréning</span>
+        <span class="sub" id="trainingBadge">Nenaplánovaný</span>
+      </div>
+      <div class="training-status" id="trainingStatus">
+        Vyber si split alebo plán od trénera a spusti tréning.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="startWorkoutBtn">Spustiť tréning</button>
+        <button class="btn secondary" id="finishWorkoutBtn" style="display:none;">Ukončiť a uložiť</button>
+      </div>
+
+      <div id="workoutPanel" style="display:none;">
+        <div class="split-tabs" id="splitTabs">
+          <button class="split-tab active" data-split="full">Full Body</button>
+          <button class="split-tab" data-split="upper">Upper</button>
+          <button class="split-tab" data-split="lower">Lower</button>
+          <button class="split-tab" data-split="ppl">Push / Pull / Legs</button>
+        </div>
+
+        <div class="exercise-list" id="exerciseList"></div>
+
+        <div class="timer-box">
+          <div>
+            <div class="timer-label">ODDYCH</div>
+            <div class="timer-display" id="restDisplay">01:30</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:136px;">
+            <div class="btn-row">
+              <button class="btn small" id="rest60">60s</button>
+              <button class="btn small" id="rest90">90s</button>
+              <button class="btn small" id="rest120">120s</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn small secondary" id="restToggle">Štart</button>
+              <button class="btn small secondary" id="restReset">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-box" style="margin-top:8px;">
+          <div>
+            <div class="timer-label">STOPKY TRÉNINGU</div>
+            <div class="stopwatch-display" id="stopwatch">00:00</div>
+          </div>
+          <button class="btn small secondary" id="swToggle">Štart</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- JEDLO -->
+    <div class="card">
+      <div class="card-title">
+        <span>🍽️ Rýchlo pridať jedlo</span>
+        <span class="sub">AI / hlas</span>
+      </div>
+      <div class="ai-row">
+        <input type="text" id="foodInput" placeholder="Napr. kuracie prsia 200g" />
+        <button class="btn mic-btn" id="foodMicBtn" title="Zadať hlasom">🎤</button>
+        <button class="btn" id="addFoodBtn">AI</button>
+      </div>
+      <div class="food-list" id="foodList"></div>
+    </div>
+
+    <!-- SPÁNOK -->
+    <div class="card">
+      <div class="card-title">
+        <span>😴 Spánok</span>
+        <span class="sub">Zadaj časy</span>
+      </div>
+      <div class="sleep-grid">
+        <div class="field">
+          <label for="sleepStart">Išiel som spať</label>
+          <input type="time" id="sleepStart" value="23:00" />
+        </div>
+        <div class="field">
+          <label for="sleepEnd">Vstal som</label>
+          <input type="time" id="sleepEnd" value="06:30" />
+        </div>
+      </div>
+      <div class="sleep-info" id="sleepInfo">Spal si 7 h 30 min</div>
+    </div>
+
+    <!-- VODA -->
+    <div class="card">
+      <div class="card-title">
+        <span>💧 Voda</span>
+        <span class="sub" id="waterLabel">0 / 8 pohárov (0 ml)</span>
+      </div>
+      <div class="water-grid" id="waterGrid"></div>
+    </div>
+
+    <!-- NÁLADA -->
+    <div class="card">
+      <div class="card-title">
+        <span>🙂 Nálada</span>
+        <span class="sub" id="moodLabel">Nevybratá</span>
+      </div>
+      <div class="mood-grid" id="moodGrid">
+        <button class="mood-btn" data-mood="1">😞</button>
+        <button class="mood-btn" data-mood="2">🙁</button>
+        <button class="mood-btn" data-mood="3">😐</button>
+        <button class="mood-btn" data-mood="4">🙂</button>
+        <button class="mood-btn" data-mood="5">😄</button>
+      </div>
+    </div>
+
+    <!-- AKTIVITY -->
+    <div class="card">
+      <div class="card-title">
+        <span>📅 Aktivity dňa</span>
+        <div class="btn-row">
+          <button class="btn small mic-btn" id="activityMicBtn" title="Pridať aktivitu hlasom">🎤</button>
+          <button class="btn small secondary" id="addActivityBtn">+ Pridať</button>
+        </div>
+      </div>
+      <div id="activityList">
+        <div class="activity-empty">Zatiaľ žiadne aktivity</div>
+      </div>
+    </div>
+
+    <!-- POZNÁMKA -->
+    <div class="card">
+      <div class="card-title">
+        <span>📝 Poznámka dňa</span>
+        <button class="btn small mic-btn" id="noteMicBtn" title="Diktovať poznámku">🎤</button>
+      </div>
+      <div class="field">
+        <textarea id="noteInput" placeholder="Ako sa cítiš? Čo bolo dnes inak?"></textarea>
+      </div>
+    </div>
+
+    <!-- VÁHA -->
+    <div class="card">
+      <div class="simple-row" id="weightRow">
+        <div class="left">
+          <span class="label">Posledná váha</span>
+          <span class="value" id="weightValue">– kg</span>
+        </div>
+        <span class="arrow">›</span>
+      </div>
+    </div>
+
+    <!-- HISTÓRIA -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 História a deň</span>
+        <button class="btn small secondary" id="newDayBtn">Nový deň</button>
+      </div>
+      <div class="history-list" id="historyList">Zatiaľ žiadna história.</div>
+    </div>
+  </div>
+
+  <!-- RÝCHLY BAR PRE RUKAVICE -->
+  <div class="quick-bar">
+    <button class="qbtn" id="qWater"><span class="ico">💧</span>+250 ml</button>
+    <button class="qbtn" id="qSet"><span class="ico">✅</span>Séria</button>
+    <button class="qbtn" id="qRest"><span class="ico">⏱</span>90s</button>
+    <button class="qbtn mic" id="qMic"><span class="ico">🎤</span>Hlas</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============================================================
+    // ZÁKLAD: DÁTUM, STORAGE, POMOCNÉ FUNKCIE
+    // ============================================================
+    const STORAGE_KEY = 'denny_rytmus_v2';
+
+    function todayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    const days = ['Nedeľa','Pondelok','Utorok','Streda','Štvrtok','Piatok','Sobota'];
+    const now = new Date();
+    document.getElementById('dateLabel').textContent =
+      `${days[now.getDay()]}, ${now.getDate()}. ${now.getMonth() + 1}.`;
+
+    function defaultState() {
+      return {
+        date: todayKey(),
+        kcalTarget: 2200,
+        macrosTarget: { b: 150, t: 70, s: 220 },
+        foods: [],
+        water: 0,
+        sleepStart: '23:00',
+        sleepEnd: '06:30',
+        mood: null,
+        activities: [],
+        note: '',
+        weight: null,
+        split: 'full',
+        workoutActive: false,
+        workoutSaved: false,
+        workoutDuration: 0,
+        workoutSetsData: {},
+        restSeconds: 90,
+        largeText: false,
+        history: {
+          days: [],
+          workouts: [],
+          weights: []
+        }
+      };
+    }
+
+    let state = defaultState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        state = Object.assign(defaultState(), saved);
+        state.history = Object.assign({ days: [], workouts: [], weights: [] }, saved.history || {});
+        // Ak je uložený iný deň, archívujeme starý a začneme nový deň
+        if (state.date && state.date !== todayKey()) {
+          archiveCurrentDay(false);
+        }
+      } catch (e) {
+        console.warn('Storage load error', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function archiveCurrentDay(saveHistory = true) {
+      const hasData = state.foods.length || state.water || state.activities.length ||
+                      state.mood || state.weight || state.workoutSaved;
+      if (saveHistory && hasData) {
+        const totals = getNutritionTotals();
+        state.history.days.unshift({
+          date: state.date,
+          kcal: Math.round(totals.kcal),
+          water: state.water,
+          workouts: state.workoutSaved ? 1 : 0,
+          note: state.note ? state.note.slice(0, 80) : ''
+        });
+        state.history.days = state.history.days.slice(0, 14);
+      }
+      const keepWeight = state.weight;
+      const keepHistory = state.history;
+      const keepLarge = state.largeText;
+      const keepRest = state.restSeconds;
+      state = defaultState();
+      state.weight = keepWeight;
+      state.history = keepHistory;
+      state.largeText = keepLarge;
+      state.restSeconds = keepRest;
+      saveState();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // ============================================================
+    // Aa ZVÄČŠENIE
+    // ============================================================
+    const fontToggle = document.getElementById('fontToggle');
+    function applyLargeText() {
+      document.body.classList.toggle('large-text', !!state.largeText);
+      fontToggle.classList.toggle('active', !!state.largeText);
+    }
+    fontToggle.addEventListener('click', () => {
+      state.largeText = !state.largeText;
+      applyLargeText();
+      saveState();
+    });
+
+    // ============================================================
+    // POTRAVINOVÁ DATABÁZA A PARSER
+    // ============================================================
+    const FOOD_DB = [
+      { keys: ['kurac', 'prsia', 'prsiach', 'kurca'], name: 'Kuracie prsia', kcal: 165, b: 31, t: 3.6, s: 0 },
+      { keys: ['ryza', 'ryzova', 'kasa'], name: 'Ryžová kaša', kcal: 130, b: 2.7, t: 0.3, s: 28 },
+      { keys: ['ovsen', 'vlocky', 'ovsena'], name: 'Ovsené vločky', kcal: 389, b: 16.9, t: 6.9, s: 66 },
+      { keys: ['vajc', 'vajick', 'vajicko'], name: 'Vajce', kcal: 155, b: 13, t: 11, s: 1.1 },
+      { keys: ['banan'], name: 'Banán', kcal: 89, b: 1.1, t: 0.3, s: 23 },
+      { keys: ['jablk'], name: 'Jablko', kcal: 52, b: 0.3, t: 0.2, s: 14 },
+      { keys: ['chlieb', 'chleba'], name: 'Celozrnný chlieb', kcal: 247, b: 13, t: 3.4, s: 41 },
+      { keys: ['tvaroh'], name: 'Tvaroh', kcal: 98, b: 11, t: 4.3, s: 3.4 },
+      { keys: ['masl'], name: 'Maslo', kcal: 717, b: 0.9, t: 81, s: 0.1 },
+      { keys: ['mliek'], name: 'Mlieko', kcal: 64, b: 3.3, t: 3.6, s: 4.8 },
+      { keys: ['jogurt'], name: 'Jogurt', kcal: 61, b: 3.5, t: 3.3, s: 4.7 },
+      { keys: ['syr', 'eidam', 'gouda'], name: 'Syr', kcal: 350, b: 25, t: 27, s: 1 },
+      { keys: ['sunka', 'sunku'], name: 'Šunka', kcal: 145, b: 18, t: 8, s: 1 },
+      { keys: ['zemiak', 'zemiaky'], name: 'Zemiaky', kcal: 77, b: 2, t: 0.1, s: 17 },
+      { keys: ['cestovin', 'pasta'], name: 'Cestoviny', kcal: 131, b: 5, t: 1.1, s: 25 },
+      { keys: ['protein', 'sejk', 'shake'], name: 'Proteín', kcal: 380, b: 75, t: 5, s: 8 },
+      { keys: ['losos'], name: 'Losos', kcal: 208, b: 20, t: 13, s: 0 },
+      { keys: ['hovadz', 'biftek'], name: 'Hovädzie mäso', kcal: 250, b: 26, t: 15, s: 0 }
+    ];
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/,/g, '.');
+    }
+
+    // Prevod slovenských čísloviek z hlasu na čísla
+    function spokenToDigits(text) {
+      let t = normalizeText(text);
+      const maps = [
+        [/\bpol kila\b|\bpol kilogramu\b/g, '500 g'],
+        [/\bkilo\b|\bkilogram\b/g, '1000 g'],
+        [/\bdvesto\b/g, '200'],
+        [/\btristo\b/g, '300'],
+        [/\bstyristo\b|\bstvristo\b/g, '400'],
+        [/\bpatsto\b/g, '500'],
+        [/\bsto\b/g, '100'],
+        [/\bdevatdesiat\b/g, '90'],
+        [/\bosemdesiat\b/g, '80'],
+        [/\bsedemdesiat\b/g, '70'],
+        [/\bsestdesiat\b/g, '60'],
+        [/\bpatdesiat\b/g, '50'],
+        [/\bstyridsiat\b/g, '40'],
+        [/\btridsat\b/g, '30'],
+        [/\bdvadsat\b/g, '20'],
+        [/\bdesat\b/g, '10'],
+        [/\bdevat\b/g, '9'],
+        [/\bosem\b/g, '8'],
+        [/\bsedem\b/g, '7'],
+        [/\bsest\b/g, '6'],
+        [/\bpat\b/g, '5'],
+        [/\bstyri\b/g, '4'],
+        [/\btri\b/g, '3'],
+        [/\bdva\b|\bdve\b|\bdvaja\b/g, '2'],
+        [/\bjeden\b|\bjedna\b|\bjedno\b/g, '1']
+      ];
+      maps.forEach(([re, rep]) => { t = t.replace(re, rep); });
+      return t;
+    }
+
+    function findFoodMatch(text) {
+      const norm = normalizeText(text);
+      return FOOD_DB.find(food => food.keys.some(k => norm.includes(k))) || null;
+    }
+
+    function parseFoodInput(rawText) {
+      const digitText = spokenToDigits(rawText);
+      const norm = normalizeText(digitText);
+      const found = findFoodMatch(digitText);
+      const results = [];
+
+      if (found) {
+        let grams = 100;
+        const gramMatch = norm.match(/(\d+(?:\.\d+)?)\s*(g|gr|gramov|gramy)?/);
+        if (gramMatch) {
+          grams = parseFloat(gramMatch[1]);
+          const hasUnit = !!gramMatch[2];
+          // ak je to len počet kusov (napr. "2 vajcia"), ber ~50g na kus
+          if (!hasUnit && grams < 20 && /vajc|jablk|banan/.test(found.keys[0])) {
+            grams = grams * (found.keys[0].includes('vajc') ? 50 : 120);
+          }
+        }
+        const f = grams / 100;
+        results.push({
+          name: found.name,
+          grams,
+          kcal: found.kcal * f,
+          b: found.b * f,
+          t: found.t * f,
+          s: found.s * f
+        });
+      }
+
+      // bonus: ak povie "plus ovocie", pridáme odhad
+      if (norm.includes('ovocie')) {
+        results.push({
+          name: 'Ovocie (odhad)',
+          grams: 150,
+          kcal: 80,
+          b: 1,
+          t: 0.5,
+          s: 18
+        });
+      }
+
+      return results.length ? results : null;
+    }
+
+    function getNutritionTotals() {
+      return state.foods.reduce((acc, f) => {
+        acc.kcal += f.kcal; acc.b += f.b; acc.t += f.t; acc.s += f.s;
+        return acc;
+      }, { kcal: 0, b: 0, t: 0, s: 0 });
+    }
+
+    function renderNutrition() {
+      const totals = getNutritionTotals();
+
+      document.getElementById('kcalTotal').textContent = Math.round(totals.kcal);
+      document.getElementById('kcalLeft').textContent =
+        totals.kcal >= state.kcalTarget
+          ? `prekročené o ${Math.round(totals.kcal - state.kcalTarget)} kcal`
+          : `zostáva ${Math.round(state.kcalTarget - totals.kcal)} kcal`;
+
+      const pct = Math.min(100, (totals.kcal / state.kcalTarget) * 100);
+      document.getElementById('kcalBar').style.width = pct + '%';
+
+      document.getElementById('macroB').textContent = Math.round(totals.b) + 'g';
+      document.getElementById('macroT').textContent = Math.round(totals.t) + 'g';
+      document.getElementById('macroS').textContent = Math.round(totals.s) + 'g';
+
+      const list = document.getElementById('foodList');
+      list.innerHTML = state.foods.map((f, i) => `
+        <div class="food-item">
+          <div>
+            <strong>${f.name}</strong><br/>
+            <span>${f.grams} g · ${Math.round(f.kcal)} kcal (B ${Math.round(f.b)} / T ${Math.round(f.t)} / S ${Math.round(f.s)})</span>
+          </div>
+          <button data-idx="${i}" title="Odstrániť">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.foods.splice(Number(btn.dataset.idx), 1);
+          saveState();
+          renderNutrition();
+        });
+      });
+    }
+
+    function addFoodFromText(text) {
+      const parsed = parseFoodInput(text);
+      if (!parsed) {
+        showToast('Nerozpoznal som potravinu. Skús napr. "kuracie prsia 200g".');
+        return false;
+      }
+      parsed.forEach(item => state.foods.push(item));
+      saveState();
+      renderNutrition();
+      showToast('Pridané: ' + parsed.map(p => `${p.name} ${p.grams}g`).join(', '));
+      return true;
+    }
+
+    document.getElementById('addFoodBtn').addEventListener('click', () => {
+      const input = document.getElementById('foodInput');
+      const val = input.value.trim();
+      if (!val) return;
+      if (addFoodFromText(val)) input.value = '';
+    });
+
+    // ============================================================
+    // TRÉNING
+    // ============================================================
+    const SPLITS = {
+      full: [
+        { name: 'Drep so štangľou', sets: 4, reps: 8, weight: 60 },
+        { name: 'Bench press', sets: 4, reps: 8, weight: 50 },
+        { name: 'Príťahy v predklone', sets: 3, reps: 10, weight: 40 },
+        { name: 'Plank', sets: 3, reps: 60, weight: 0 }
+      ],
+      upper: [
+        { name: 'Bench press', sets: 4, reps: 8, weight: 50 },
+        { name: 'Príťahy v predklone', sets: 4, reps: 10, weight: 40 },
+        { name: 'Tlak nad hlavu', sets: 3, reps: 8, weight: 30 },
+        { name: 'Bicepsový zdvih', sets: 3, reps: 12, weight: 12 }
+      ],
+      lower: [
+        { name: 'Drep so štangľou', sets: 4, reps: 8, weight: 60 },
+        { name: 'Rumunský mŕtvy ťah', sets: 4, reps: 10, weight: 55 },
+        { name: 'Výpady', sets: 3, reps: 12, weight: 16 },
+        { name: 'Lýtka', sets: 4, reps: 15, weight: 40 }
+      ],
+      ppl: [
+        { name: 'Push – Bench press', sets: 4, reps: 8, weight: 50 },
+        { name: 'Pull – Príťahy', sets: 4, reps: 10, weight: 40 },
+        { name: 'Legs – Drep', sets: 4, reps: 8, weight: 60 }
+      ]
+    };
+
+    function renderExercises() {
+      const list = document.getElementById('exerciseList');
+      const exercises = SPLITS[state.split];
+
+      list.innerHTML = exercises.map((ex, exIdx) => {
+        const setsHtml = Array.from({ length: ex.sets }).map((_, setIdx) => {
+          const key = `${state.split}-${exIdx}-${setIdx}`;
+          const saved = state.workoutSetsData[key];
+          const weight = saved ? saved.weight : ex.weight;
+          const checked = saved ? saved.done : false;
+          return `
+            <div class="set-row">
+              <span>Séria ${setIdx + 1}</span>
+              <input type="number" value="${weight}" min="0" step="0.5"
+                     data-key="${key}" class="weight-input" />
+              <span>kg × ${ex.reps}</span>
+              <label>
+                <input type="checkbox" data-key="${key}" class="done-check" ${checked ? 'checked' : ''} />
+                Hotovo
+              </label>
+            </div>
+          `;
+        }).join('');
+        return `
+          <div class="exercise-item">
+            <div class="exercise-head">
+              <span>${ex.name}</span>
+              <span class="exercise-meta">${ex.sets} × ${ex.reps}</span>
+            </div>
+            ${setsHtml}
+          </div>
+        `;
+      }).join('');
+
+      // Udalosti na váhy a checkboxy
+      list.querySelectorAll('.weight-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const key = inp.dataset.key;
+          if (!state.workoutSetsData[key]) state.workoutSetsData[key] = { weight: 0, done: false };
+          state.workoutSetsData[key].weight = parseFloat(inp.value) || 0;
+          saveState();
+        });
+      });
+
+      list.querySelectorAll('.done-check').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const key = chk.dataset.key;
+          if (!state.workoutSetsData[key]) state.workoutSetsData[key] = { weight: 0, done: false };
+          state.workoutSetsData[key].done = chk.checked;
+          saveState();
+          if (chk.checked) {
+            // Automaticky spustí oddych
+            startRestTimer(state.restSeconds);
+          }
+        });
+      });
+    }
+
+    function showWorkoutPanel() {
+      document.getElementById('workoutPanel').style.display = 'block';
+      document.getElementById('finishWorkoutBtn').style.display = 'inline-block';
+      document.getElementById('startWorkoutBtn').style.display = 'none';
+      document.querySelectorAll('.split-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.split === state.split);
+      });
+      renderExercises();
+    }
+
+    document.getElementById('startWorkoutBtn').addEventListener('click', () => {
+      state.workoutActive = true;
+      state.workoutSaved = false;
+      document.getElementById('trainingBadge').textContent = 'Prebieha';
+      document.getElementById('trainingStatus').textContent =
+        `Aktívny split: ${document.querySelector(`.split-tab[data-split="${state.split}"]`).textContent}`;
+      showWorkoutPanel();
+      startStopwatch();
+      saveState();
+      showToast('Tréning spustený. Čas beží.');
+    });
+
+    document.querySelectorAll('.split-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.split-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.split = tab.dataset.split;
+        document.getElementById('trainingStatus').textContent =
+          `Aktívny split: ${tab.textContent}`;
+        renderExercises();
+        saveState();
+      });
+    });
+
+    function finishWorkout() {
+      const doneCount = document.querySelectorAll('.done-check:checked').length;
+      if (doneCount === 0) {
+        showToast('Neodškrtol si žiadnu sériu. Označ aspoň jednu.');
+        return;
+      }
+      pauseStopwatch();
+      state.workoutActive = false;
+      state.workoutSaved = true;
+      const splitName = document.querySelector('.split-tab.active')?.textContent || state.split;
+      state.history.workouts.unshift({
+        date: state.date,
+        split: splitName,
+        sets: doneCount,
+        duration: formatSeconds(state.workoutDuration)
+      });
+      state.history.workouts = state.history.workouts.slice(0, 20);
+
+      document.getElementById('trainingBadge').textContent = 'Splnený ✅';
+      document.getElementById('trainingStatus').textContent =
+        `Uložené: ${doneCount} sérií · čas ${formatSeconds(state.workoutDuration)}`;
+      document.getElementById('finishWorkoutBtn').style.display = 'none';
+      document.getElementById('startWorkoutBtn').style.display = 'inline-block';
+      document.getElementById('startWorkoutBtn').textContent = 'Trénovať znova';
+      saveState();
+      renderHistory();
+      showToast('Tréning uložený. Dobrá práca!');
+    }
+
+    document.getElementById('finishWorkoutBtn').addEventListener('click', finishWorkout);
+
+    // ============================================================
+    // ČASOVAČ ODDYCHU + STOPKY
+    // ============================================================
+    let restInterval = null;
+    let restRemaining = state.restSeconds || 90;
+    const restDisplay = document.getElementById('restDisplay');
+
+    function updateRestDisplay() {
+      const m = String(Math.floor(restRemaining / 60)).padStart(2, '0');
+      const s = String(restRemaining % 60).padStart(2, '0');
+      restDisplay.textContent = `${m}:${s}`;
+    }
+
+    function stopRestTimer() {
+      clearInterval(restInterval);
+      restInterval = null;
+      document.getElementById('restToggle').textContent = 'Štart';
+    }
+
+    function setRest(sec) {
+      stopRestTimer();
+      state.restSeconds = sec;
+      restRemaining = sec;
+      updateRestDisplay();
+      saveState();
+    }
+
+    function startRestTimer(sec) {
+      if (sec) {
+        state.restSeconds = sec;
+        restRemaining = sec;
+      }
+      if (restRemaining <= 0) restRemaining = state.restSeconds || 90;
+      updateRestDisplay();
+      clearInterval(restInterval);
+      document.getElementById('restToggle').textContent = 'Pauza';
+      restInterval = setInterval(() => {
+        restRemaining--;
+        updateRestDisplay();
+        if (restRemaining <= 0) {
+          clearInterval(restInterval);
+          restInterval = null;
+          document.getElementById('restToggle').textContent = 'Štart';
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          showToast('Oddych skončil – ďalšia séria!');
+        }
+      }, 1000);
+    }
+
+    document.getElementById('rest60').addEventListener('click', () => setRest(60));
+    document.getElementById('rest90').addEventListener('click', () => setRest(90));
+    document.getElementById('rest120').addEventListener('click', () => setRest(120));
+    document.getElementById('restReset').addEventListener('click', () => setRest(state.restSeconds || 90));
+
+    document.getElementById('restToggle').addEventListener('click', () => {
+      if (restInterval) {
+        clearInterval(restInterval);
+        restInterval = null;
+        document.getElementById('restToggle').textContent = 'Pokračovať';
+      } else {
+        startRestTimer();
+      }
+    });
+
+    let swInterval = null;
+    let swSeconds = state.workoutDuration || 0;
+    const swDisplay = document.getElementById('stopwatch');
+
+    function formatSeconds(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startStopwatch() {
+      clearInterval(swInterval);
+      swSeconds = 0;
+      state.workoutDuration = 0;
+      swDisplay.textContent = '00:00';
+      document.getElementById('swToggle').textContent = 'Pauza';
+      swInterval = setInterval(() => {
+        swSeconds++;
+        state.workoutDuration = swSeconds;
+        swDisplay.textContent = formatSeconds(swSeconds);
+        if (swSeconds % 10 === 0) saveState();
+      }, 1000);
+    }
+
+    function pauseStopwatch() {
+      clearInterval(swInterval);
+      swInterval = null;
+      document.getElementById('swToggle').textContent = 'Pokračovať';
+      saveState();
+    }
+
+    document.getElementById('swToggle').addEventListener('click', () => {
+      if (swInterval) {
+        pauseStopwatch();
+      } else {
+        document.getElementById('swToggle').textContent = 'Pauza';
+        swInterval = setInterval(() => {
+          swSeconds++;
+          state.workoutDuration = swSeconds;
+          swDisplay.textContent = formatSeconds(swSeconds);
+        }, 1000);
+      }
+    });
+
+    // ============================================================
+    // SPÁNOK
+    // ============================================================
+    function calcSleep() {
+      const start = document.getElementById('sleepStart').value;
+      const end = document.getElementById('sleepEnd').value;
+      if (!start || !end) return;
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let startMin = sh * 60 + sm;
+      let endMin = eh * 60 + em;
+      if (endMin <= startMin) endMin += 24 * 60;
+      const diff = endMin - startMin;
+      const h = Math.floor(diff / 60);
+      const m = diff % 60;
+      document.getElementById('sleepInfo').textContent = `Spal si ${h} h ${m} min`;
+    }
+
+    const sleepStartEl = document.getElementById('sleepStart');
+    const sleepEndEl = document.getElementById('sleepEnd');
+    sleepStartEl.addEventListener('change', () => {
+      state.sleepStart = sleepStartEl.value; saveState(); calcSleep();
+    });
+    sleepEndEl.addEventListener('change', () => {
+      state.sleepEnd = sleepEndEl.value; saveState(); calcSleep();
+    });
+
+    // ============================================================
+    // VODA
+    // ============================================================
+    const waterGrid = document.getElementById('waterGrid');
+    for (let i = 0; i < 8; i++) {
+      const g = document.createElement('div');
+      g.className = 'glass';
+      g.dataset.idx = i;
+      g.addEventListener('click', () => {
+        const idx = Number(g.dataset.idx);
+        state.water = (state.water === idx + 1) ? idx : idx + 1;
+        saveState();
+        renderWater();
+      });
+      waterGrid.appendChild(g);
+    }
+
+    function addWater(n = 1) {
+      state.water = Math.min(12, Math.max(0, state.water + n));
+      saveState();
+      renderWater();
+    }
+
+    function renderWater() {
+      [...waterGrid.children].forEach((g, i) => {
+        g.classList.toggle('filled', i < state.water);
+      });
+      document.getElementById('waterLabel').textContent =
+        `${state.water} / 8 pohárov (${state.water * 250} ml)`;
+    }
+
+    // ============================================================
+    // NÁLADA
+    // ============================================================
+    const moodNames = { 1: 'Veľmi zlá', 2: 'Zlá', 3: 'Neutrálna', 4: 'Dobrá', 5: 'Super' };
+
+    function renderMood() {
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.mood) === state.mood);
+      });
+      document.getElementById('moodLabel').textContent =
+        state.mood ? moodNames[state.mood] : 'Nevybratá';
+    }
+
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mood = Number(btn.dataset.mood);
+        saveState();
+        renderMood();
+      });
+    });
+
+    // ============================================================
+    // AKTIVITY
+    // ============================================================
+    function addActivity(name) {
+      if (!name || !name.trim()) return;
+      state.activities.push(name.trim());
+      saveState();
+      renderActivities();
+      showToast('Aktivita pridaná: ' + name.trim());
+    }
+
+    document.getElementById('addActivityBtn').addEventListener('click', () => {
+      const name = prompt('Názov aktivity (napr. Beh 5 km, Strečing):');
+      if (name) addActivity(name);
+    });
+
+    function renderActivities() {
+      const el = document.getElementById('activityList');
+      if (state.activities.length === 0) {
+        el.innerHTML = '<div class="activity-empty">Zatiaľ žiadne aktivity</div>';
+        return;
+      }
+      el.innerHTML = state.activities.map((a, i) => `
+        <div class="activity-item">
+          <span>✅ ${a}</span>
+          <button class="btn small danger" data-idx="${i}">✕</button>
+        </div>
+      `).join('');
+      el.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activities.splice(Number(btn.dataset.idx), 1);
+          saveState();
+          renderActivities();
+        });
+      });
+    }
+
+    // ============================================================
+    // POZNÁMKA + VÁHA
+    // ============================================================
+    const noteInput = document.getElementById('noteInput');
+    noteInput.addEventListener('input', () => {
+      state.note = noteInput.value;
+      saveState();
+    });
+
+    function setWeight(num) {
+      state.weight = num;
+      state.history.weights.unshift({ date: state.date, weight: num });
+      state.history.weights = state.history.weights.slice(0, 30);
+      document.getElementById('weightValue').textContent = `${num} kg`;
+      saveState();
+      renderHistory();
+      showToast(`Váha uložená: ${num} kg`);
+    }
+
+    document.getElementById('weightRow').addEventListener('click', () => {
+      const val = prompt('Zadaj poslednú váhu (kg):', state.weight || '');
+      if (!val) return;
+      const num = parseFloat(val.replace(',', '.'));
+      if (isNaN(num) || num <= 0) {
+        showToast('Zadaj platné číslo, napr. 82.5');
+        return;
+      }
+      setWeight(num);
+    });
+
+    // ============================================================
+    // HISTÓRIA / NOVÝ DEŇ
+    // ============================================================
+    function renderHistory() {
+      const el = document.getElementById('historyList');
+      const parts = [];
+      if (state.history.workouts.length) {
+        parts.push('<div><strong>Tréningy:</strong> ' +
+          state.history.workouts.slice(0, 3).map(w =>
+            `${w.date}: ${w.split} (${w.sets} sérií, ${w.duration})`
+          ).join('<br>') + '</div>');
+      }
+      if (state.history.weights.length) {
+        parts.push('<div><strong>Váhy:</strong> ' +
+          state.history.weights.slice(0, 3).map(w => `${w.date}: ${w.weight} kg`).join(' · ') +
+          '</div>');
+      }
+      if (state.history.days.length) {
+        parts.push('<div><strong>Staršie dni:</strong> ' +
+          state.history.days.slice(0, 3).map(d =>
+            `${d.date}: ${d.kcal} kcal, ${d.water} pohárov`
+          ).join('<br>') + '</div>');
+      }
+      el.innerHTML = parts.length ? parts.join('') : 'Zatiaľ žiadna história.';
+    }
+
+    document.getElementById('newDayBtn').addEventListener('click', () => {
+      if (!confirm('Uložiť dnešok do histórie a začať nový deň?')) return;
+      archiveCurrentDay(true);
+      hydrateUI();
+      showToast('Nový deň pripravený.');
+    });
+
+    // ============================================================
+    // HLASOVÉ ZADÁVANIE (sk-SK)
+    // ============================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRecognition = null;
+    let activeMicBtn = null;
+
+    function setListeningUI(btn, on) {
+      if (!btn) return;
+      btn.classList.toggle('listening', on);
+    }
+
+    function startVoice(mode, btn, inputEl) {
+      if (!SpeechRecognition) {
+        showToast('Hlas nie je v tomto prehliadači dostupný.');
+        if (inputEl) inputEl.focus();
+        return;
+      }
+      if (activeRecognition) {
+        activeRecognition.stop();
+        return;
+      }
+
+      const rec = new SpeechRecognition();
+      rec.lang = 'sk-SK';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+
+      activeRecognition = rec;
+      activeMicBtn = btn;
+      setListeningUI(btn, true);
+      showToast('🎤 Počúvam...');
+
+      rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript.trim();
+        handleVoiceResult(mode, transcript, inputEl);
+      };
+
+      rec.onerror = (event) => {
+        console.warn('Speech error', event.error);
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          showToast('Mikrofón je zablokovaný. Povoľ ho v prehliadači.');
+        } else if (event.error !== 'aborted') {
+          showToast('Hlas zlyhal. Skús znova alebo píš.');
+        }
+        if (inputEl) inputEl.focus();
+      };
+
+      rec.onend = () => {
+        setListeningUI(btn, false);
+        activeRecognition = null;
+        activeMicBtn = null;
+      };
+
+      try {
+        rec.start();
+      } catch (e) {
+        setListeningUI(btn, false);
+        activeRecognition = null;
+        showToast('Mikrofón sa nepodarilo spustiť.');
+      }
+    }
+
+    function handleVoiceResult(mode, text, inputEl) {
+      const lower = normalizeText(text);
+      console.log('Voice:', text);
+
+      if (mode === 'food') {
+        if (inputEl) inputEl.value = text;
+        addFoodFromText(text);
+        return;
+      }
+      if (mode === 'activity') {
+        addActivity(text);
+        return;
+      }
+      if (mode === 'note') {
+        const cur = noteInput.value;
+        noteInput.value = cur ? cur + ' ' + text : text;
+        state.note = noteInput.value;
+        saveState();
+        showToast('Poznámka doplnená.');
+        return;
+      }
+
+      // univerzálne príkazy z veľkého 🎤 tlačidla
+      if (lower.includes('vodu') || lower.includes('voda') || lower.includes('pohar')) {
+        addWater(1);
+        showToast('💧 +250 ml');
+        return;
+      }
+      if (lower.includes('seria') || lower.includes('hotovo') || lower.includes('dalsia')) {
+        checkNextSet();
+        return;
+      }
+      if (lower.includes('oddych')) {
+        const numMatch = spokenToDigits(text).match(/(\d+)/);
+        let sec = state.restSeconds || 90;
+        if (numMatch) {
+          const n = Number(numMatch[1]);
+          if (n === 60 || n === 90 || n === 120) sec = n;
+        }
+        setRest(sec);
+        startRestTimer(sec);
+        showToast(`⏱ Oddych ${sec}s spustený`);
+        return;
+      }
+      if (lower.includes('ukonci') || lower.includes('koniec tren')) {
+        finishWorkout();
+        return;
+      }
+      if (lower.includes('vaha')) {
+        const digit = spokenToDigits(text);
+        const m = digit.match(/(\d+(?:\.\d+)?)/);
+        if (m) {
+          const num = parseFloat(m[1]);
+          if (num > 30 && num < 250) {
+            setWeight(num);
+            return;
+          }
+        }
+      }
+      if (lower.startsWith('aktivita')) {
+        addActivity(text.replace(/^aktivita\s*/i, ''));
+        return;
+      }
+      if (lower.startsWith('poznamka')) {
+        const val = text.replace(/^poznámka\s*/i, '');
+        noteInput.value = noteInput.value ? noteInput.value + ' ' + val : val;
+        state.note = noteInput.value;
+        saveState();
+        showToast('Poznámka doplnená.');
+        return;
+      }
+
+      // skús ako jedlo
+      if (findFoodMatch(text) || /\d+\s*(g|gram)/i.test(spokenToDigits(text))) {
+        addFoodFromText(text);
+        return;
+      }
+
+      // fallback – skús pridať ako aktivitu
+      showToast('Nerozpoznal som príkaz. Skús: "pridaj vodu", "ďalšia séria", "kuracie prsia 200g".');
+    }
+
+    function checkNextSet() {
+      const checks = [...document.querySelectorAll('.done-check')];
+      const next = checks.find(c => !c.checked);
+      if (!next) {
+        showToast('Všetky série sú už hotové!');
+        return;
+      }
+      next.checked = true;
+      next.dispatchEvent(new Event('change'));
+      next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast('✅ Séria hotová – oddych beží');
+    }
+
+    // Tlačidlá mikrofónu
+    const foodMicBtn = document.getElementById('foodMicBtn');
+    foodMicBtn.addEventListener('click', () =>
+      startVoice('food', foodMicBtn, document.getElementById('foodInput'))
+    );
+
+    const activityMicBtn = document.getElementById('activityMicBtn');
+    activityMicBtn.addEventListener('click', () =>
+      startVoice('activity', activityMicBtn, null)
+    );
+
+    const noteMicBtn = document.getElementById('noteMicBtn');
+    noteMicBtn.addEventListener('click', () =>
+      startVoice('note', noteMicBtn, null)
+    );
+
+    // Rýchly bar pre rukavice
+    document.getElementById('qWater').addEventListener('click', () => {
+      addWater(1);
+      showToast('💧 +250 ml');
+    });
+
+    document.getElementById('qSet').addEventListener('click', () => {
+      if (document.getElementById('workoutPanel').style.display === 'none') {
+        showToast('Najprv spusti tréning.');
+        return;
+      }
+      checkNextSet();
+    });
+
+    document.getElementById('qRest').addEventListener('click', () => {
+      if (restInterval) {
+        stopRestTimer();
+        showToast('Oddych pozastavený');
+      } else {
+        startRestTimer(state.restSeconds || 90);
+        showToast(`⏱ Oddych ${state.restSeconds || 90}s`);
+      }
+    });
+
+    const qMic = document.getElementById('qMic');
+    qMic.addEventListener('click', () => startVoice('command', qMic, null));
+
+    // ============================================================
+    // NAČÍTANIE UI ZO STAVU
+    // ============================================================
+    function hydrateUI() {
+      applyLargeText();
+      sleepStartEl.value = state.sleepStart || '23:00';
+      sleepEndEl.value = state.sleepEnd || '06:30';
+      calcSleep();
+
+      renderNutrition();
+      renderWater();
+      renderMood();
+      renderActivities();
+      renderHistory();
+
+      noteInput.value = state.note || '';
+      document.getElementById('weightValue').textContent =
+        state.weight ? `${state.weight} kg` : '– kg';
+
+      // Tréningový stav
+      if (state.workoutActive || state.workoutSaved) {
+        showWorkoutPanel();
+        if (state.workoutSaved) {
+          document.getElementById('trainingBadge').textContent = 'Splnený ✅';
+          document.getElementById('finishWorkoutBtn').style.display = 'none';
+          document.getElementById('startWorkoutBtn').style.display = 'inline-block';
+          document.getElementById('startWorkoutBtn').textContent = 'Trénovať znova';
+        } else {
+          document.getElementById('trainingBadge').textContent = 'Prebieha';
+        }
+      }
+
+      restRemaining = state.restSeconds || 90;
+      updateRestDisplay();
+      swDisplay.textContent = formatSeconds(state.workoutDuration || 0);
+    }
+
+    // ============================================================
+    // ŠTART
+    // ============================================================
+    loadState();
+    hydrateUI();
+  </script>
+</body>
+</html>
